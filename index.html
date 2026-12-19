@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://challenges.cloudflare.com; connect-src 'self' https://nekelfgwoitfjjyvjvmf.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#090f1c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -140,20 +142,21 @@ h2 { margin:8px 0 7px; font-size:clamp(27px,4vw,39px); line-height:1.08; letter-
 .notification-setup p {margin:0;color:var(--muted);font-size:12px;line-height:1.5;max-width:630px}
 .notification-setup .notification-status {margin-top:7px}
 </style>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=subzeroTurnstileLoaded" async defer></script>
+<script src="./app.js" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=subzeroTurnstileLoaded" defer></script>
 </head>
 <body>
 <div class="app" id="appRoot">
   <main class="shell">
     <header class="topbar">
       <div class="brand"><img class="logo" src="./icon-192.png" alt="SubZero logo"><div><h1>SubZero</h1><p>YOUR SUBSCRIPTIONS. UNDER CONTROL.</p></div></div>
-      <div class="top-actions"><span class="pill">✦ Private by design</span><button class="btn" id="addTop">＋ Add subscription</button></div>
+      <div class="top-actions"><span class="pill">No bank connection</span><button class="btn" id="addTop">＋ Add subscription</button></div>
     </header>
     <section class="auth-panel" aria-label="Account and sync">
-      <div class="auth-row"><div><b id="authTitle">Cloud sync (optional)</b><div class="auth-message" id="authStatus">Your existing subscriptions are saved in this browser. Sign in to sync across devices.</div></div><div class="auth-buttons"><button class="btn secondary" id="authToggle">Sign in / Sign up</button><button class="btn secondary" id="signOutBtn" hidden>Sign out</button><button class="btn secondary" id="changePasswordBtn" hidden>Change password</button><button class="btn secondary" id="importBtn" hidden>Import this browser's subscriptions</button></div></div>
+      <div class="auth-row"><div><b id="authTitle">Cloud sync (optional)</b><div class="auth-message" id="authStatus">Your existing subscriptions are saved in this browser. Sign in to sync across devices.</div></div><div class="auth-buttons"><button class="btn secondary" id="authToggle">Sign in / Sign up</button><button class="btn secondary" id="signOutBtn" hidden>Sign out</button><button class="btn secondary" id="changePasswordBtn" hidden>Change password</button><button class="text-btn" id="deleteAccountBtn" hidden>Delete account</button><button class="btn secondary" id="importBtn" hidden>Import this browser's subscriptions</button></div></div>
       <form id="authForm" class="auth-form" hidden><input type="email" id="authEmail" autocomplete="email" placeholder="Email address" required><input type="password" id="authPassword" autocomplete="current-password" minlength="6" placeholder="Password (6+ characters)" required><button class="btn" type="submit" id="loginBtn">Sign in</button><button class="btn secondary" type="button" id="signupBtn">Create account</button><button class="text-btn" type="button" id="forgotBtn">Forgot password?</button></form>
       <div id="captchaPanel" hidden style="margin-top:12px"><div id="turnstileWidget"></div><p class="auth-message">Complete the security check before signing in, creating an account, or requesting password recovery.</p></div>
-      <form id="resetForm" class="auth-form" hidden><input id="newPassword" type="password" autocomplete="new-password" minlength="12" placeholder="New password (12+ characters)" required><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" placeholder="Confirm new password" required><button class="btn" type="submit">Update password</button></form>
+      <form id="resetForm" class="auth-form" hidden><input id="newPassword" type="password" autocomplete="new-password" minlength="12" placeholder="New password (12+ characters)" required><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" placeholder="Confirm new password" required><button class="btn" type="submit">Update password</button><button class="btn secondary" id="cancelPasswordBtn" type="button">Cancel</button></form>
     </section>
     <section class="hero">
       <div><div class="eyebrow">Your money, made clearer</div><h2>Stay on top of<br>every renewal.</h2><p class="subhead">One simple place to track recurring costs, spot upcoming payments, and stay in control of your subscriptions.</p></div>
@@ -169,12 +172,12 @@ h2 { margin:8px 0 7px; font-size:clamp(27px,4vw,39px); line-height:1.08; letter-
       <article class="insight"><div class="insight-label">Next 30 days</div><div class="insight-value" id="next30Total">$0.00</div><div class="insight-detail" id="next30Detail">Based on scheduled renewals</div></article>
       <article class="insight"><div class="insight-label">Largest monthly cost</div><div class="insight-value" id="largestCost">$0.00</div><div class="insight-detail" id="largestDetail">No subscriptions yet</div></article>
     </section>
-    <section class="notification-setup" aria-label="Push notification setup">
-      <div><h3>🔔 iPhone notifications</h3><p>Register this device for future renewal alerts. Automatic delivery is not active until the scheduled sender is set up.</p><p id="notificationStatus" class="notification-status" role="status">Checking device support…</p></div>
-      <div style="display:flex;flex-direction:column;gap:8px;min-width:min(100%,280px)"><label for="vapidPublicKey" style="font-size:12px">VAPID Public Key (public only)</label><input id="vapidPublicKey" type="text" autocomplete="off" spellcheck="false" placeholder="Paste your Public Key" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%"><button type="button" class="btn secondary" id="enableNotifications">Connect this device</button></div>
+    <section class="notification-setup" aria-label="Renewal notification settings">
+      <div><h3>🔔 Renewal notifications</h3><p>Get private reminders 7, 3 and 1 day before monthly or yearly renewals. On iPhone, open SubZero from your Home Screen.</p><p id="notificationStatus" class="notification-status" role="status">Checking device support…</p></div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:min(100%,220px)"><button type="button" class="btn" id="enableNotifications" hidden>Enable reminders</button><button type="button" class="btn secondary" id="disableNotifications" hidden>Turn off reminders</button></div>
     </section>
     <section class="reminder-panel" aria-label="Subscription reminders">
-      <div class="reminder-heading"><div><h3>🔔 Renewal reminders <span id="reminderCount" class="auth-message"></span></h3><p>Upcoming payments while you have SubZero open. No push notifications yet.</p></div>
+      <div class="reminder-heading"><div><h3>🔔 Renewal reminders <span id="reminderCount" class="auth-message"></span></h3><p>See your upcoming payments here. Enable reminders above to receive alerts even when SubZero is closed.</p></div>
         <div class="reminder-filters" role="group" aria-label="Reminder window">
           <button class="reminder-filter" type="button" data-reminder-days="1" aria-pressed="false">1 day</button>
           <button class="reminder-filter" type="button" data-reminder-days="3" aria-pressed="false">3 days</button>
@@ -192,10 +195,10 @@ h2 { margin:8px 0 7px; font-size:clamp(27px,4vw,39px); line-height:1.08; letter-
       <aside class="side-stack">
         <section class="next-card"><div class="eyebrow">Coming up</div><h3>Renewals at a glance</h3><p>Your next expected payments, all in one place.</p><div id="renewalList"></div></section>
         <section class="panel category-panel"><h3 class="section-heading">Spending by category</h3><div id="categoryBreakdown" aria-label="Monthly cost by category"></div></section>
-        <section class="panel tips"><h3>Make SubZero work for you</h3><div class="tip"><span class="tip-symbol">✧</span><div><b>Start with the small charges</b><p>Forgotten subscriptions can be easy to overlook. Add the ones you use and review the rest.</p></div></div><div class="tip"><span class="tip-symbol">◷</span><div><b>Check dates before renewal</b><p>Use the next-payment date to plan ahead. SubZero shows renewal dates but does not send automatic notifications.</p></div></div><div class="tip"><span class="tip-symbol">⌁</span><div><b>Saved on this device</b><p>Subscriptions are saved in this browser unless you sign in for cloud sync. Export a CSV backup regularly.</p></div></div></section>
+        <section class="panel tips"><h3>Make SubZero work for you</h3><div class="tip"><span class="tip-symbol">✧</span><div><b>Start with the small charges</b><p>Forgotten subscriptions can be easy to overlook. Add the ones you use and review the rest.</p></div></div><div class="tip"><span class="tip-symbol">◷</span><div><b>Check dates before renewal</b><p>Use the next-payment date to plan ahead. Enable renewal notifications to get a reminder before a payment.</p></div></div><div class="tip"><span class="tip-symbol">⌁</span><div><b>Saved on this device</b><p>Subscriptions are saved in this browser unless you sign in for cloud sync. Export a CSV backup regularly.</p></div></div></section>
       </aside>
     </section>
-    <p class="footer">SUBZERO · Cloud sync is optional. No bank connections, actual billing, or automatic notifications. Do not enter bank passwords or payment card numbers. Before a public launch, test account security and publish a privacy policy.</p>
+    <p class="footer">SUBZERO · Development preview. No bank connections or actual billing. Do not enter bank passwords or payment card numbers. Calendar reminders use U.S. Central time. <a href="./privacy.html" style="color:var(--accent)">Privacy notice</a></p>
   </main>
 </div>
 <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -211,361 +214,7 @@ h2 { margin:8px 0 7px; font-size:clamp(27px,4vw,39px); line-height:1.08; letter-
   </form>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script>
-const $ = id => document.getElementById(id);
-// Push permission is separate from push subscription and server-side delivery.
-// Do not claim reminders are enabled until VAPID subscription, secure storage,
-// and a scheduled sender are implemented and tested.
-function notificationSupport() {
-  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return false;
-  return true;
-}
-const VAPID_STORAGE_KEY = 'subzero-vapid-public-key-v1';
-$('vapidPublicKey').value = localStorage.getItem(VAPID_STORAGE_KEY) || '';
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-}
-function updateNotificationStatus() {
-  const status = $('notificationStatus');
-  const button = $('enableNotifications');
-  if (!notificationSupport()) {
-    status.textContent = 'Push is unavailable here. On iPhone, launch SubZero from its Home Screen (iOS 16.4+).';
-    button.disabled = true;
-  } else if (Notification.permission === 'denied') {
-    status.textContent = 'Notifications blocked. Enable them in your device settings.';
-    button.disabled = true;
-  } else {
-    status.textContent = Notification.permission === 'granted'
-      ? 'Permission allowed. Sign in, enter your public key, then connect this device.'
-      : 'Sign in, enter your public key, then connect this device to request permission.';
-    button.disabled = false;
-  }
-}
-$('enableNotifications').addEventListener('click', async () => {
-  const status = $('notificationStatus');
-  const button = $('enableNotifications');
-  if (!notificationSupport()) return;
-  if (!session) {
-    status.textContent = 'Sign in to SubZero cloud sync before connecting notifications.';
-    return;
-  }
-  const key = $('vapidPublicKey').value.trim();
-  if (!/^[A-Za-z0-9_-]{80,100}$/.test(key)) {
-    status.textContent = 'Paste the VAPID Public Key from Cloud Shell (never the Private Key).';
-    return;
-  }
-  button.disabled = true;
-  try {
-    if (!await ensureSession()) throw new Error('Please sign in first.');
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') throw new Error('Notification permission was not granted.');
-    const registration = await navigator.serviceWorker.ready;
-    const existing = await registration.pushManager.getSubscription();
-    // Do not silently replace an existing subscription created with a different key.
-    const pushSub = existing || await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(key)
-    });
-    const response = await fetch(SUPABASE_URL + '/functions/v1/register-push', {
-      method: 'POST',
-      headers: {
-        'apikey': publishableKey,
-        'Authorization': 'Bearer ' + session.access_token,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(pushSub.toJSON())
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.success) throw new Error(data.error || 'Registration failed (' + response.status + ')');
-    localStorage.setItem(VAPID_STORAGE_KEY, key);
-    status.textContent = 'Device registered successfully! Scheduled reminder delivery is not active yet.';
-    showToast('Push device registered.');
-  } catch (err) {
-    status.textContent = 'Connection failed: ' + (err?.message || String(err));
-  } finally {
-    button.disabled = false;
-  }
-});
-updateNotificationStatus();
-const KEY = 'subzero-subscriptions-v1';
-// Public project URL. Paste only your Supabase PUBLISHABLE key into the setup field.
-const SUPABASE_URL = 'https://nekelfgwoitfjjyvjvmf.supabase.co';
-const CONFIG_KEY = 'subzero-public-supabase-key';
-const SESSION_KEY = 'subzero-supabase-session';
-let publishableKey = 'sb_publishable_wklGVcOhLvCREBWK6Hxr5Q_SZlTJm2Z';
-let session = null;
-let cloudMode = false;
-let localBackup = [];
-let recoveryMode = false;
-let recoveryAccessToken = null;
-const authHeaders = (token=null) => ({'apikey':publishableKey, 'Content-Type':'application/json', ...(token?{'Authorization':'Bearer '+token}:{})});
-async function api(path, opts={}) {
- const res=await fetch(SUPABASE_URL+path,{...opts,headers:{...authHeaders(session?.access_token),...(opts.headers||{})}});
- const body=await res.text();let data;try{data=body?JSON.parse(body):null;}catch{data=body;}
- if(!res.ok)throw new Error(data?.msg||data?.message||data?.error_description||data?.error||'Request failed ('+res.status+')');
- return data;
-}
-function authMessage(msg){$('authStatus').textContent=msg;}
-function keySetup(){
- if(publishableKey)return true;
- const k=prompt('Paste your Supabase PUBLISHABLE key (sb_publishable_...). Never paste a secret key.');
- if(!k)return false;
- if(!k.startsWith('sb_publishable_')){showToast('Only a publishable key is allowed.');return false;}
- publishableKey=k.trim();localStorage.setItem(CONFIG_KEY,publishableKey);return true;
-}
-function mapRow(r){return {id:r.id,name:r.name,price:Number(r.price),frequency:r.billing_cycle,date:r.renewal_date,category:r.category||'Other'};}
-function cloudRow(s){return {id:s.id,user_id:session.user.id,name:s.name,price:s.price,billing_cycle:s.frequency,renewal_date:s.date,category:s.category};}
-async function refreshSession(){
- if(!session?.refresh_token)return false;
- try{const fresh=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})});session=fresh;localStorage.setItem(SESSION_KEY,JSON.stringify(session));return true;}catch{return false;}
-}
-async function ensureSession(){if(!session)return false;if(session.expires_at && Date.now()/1000 > session.expires_at-60){if(!await refreshSession()){await signOut();throw new Error('Session expired. Please sign in again.');}}return true;}
-async function cloudLoad(){
- await ensureSession();const rows=await api('/rest/v1/subscriptions?select=*&order=created_at.asc');
- subscriptions=rows.map(mapRow);cloudMode=true;render();updateAuthUI();
- authMessage('Signed in as '+session.user.email+'. Your subscriptions sync across devices.');
-}
-function updateAuthUI(){
- $('authTitle').textContent=cloudMode?'Cloud sync enabled':'Cloud sync (optional)';
- $('signOutBtn').hidden=!cloudMode;$('authToggle').hidden=cloudMode;if(!recoveryMode)$('authForm').hidden=true;$('changePasswordBtn').hidden=!cloudMode;
- $('captchaPanel').hidden=$('authForm').hidden; if(!$('captchaPanel').hidden)renderCaptcha();
- $('importBtn').hidden=!cloudMode||!localBackup.length;
-}
-async function signOut(){
- session=null;cloudMode=false;localStorage.removeItem(SESSION_KEY);
- subscriptions=readLocal();render();updateAuthUI();authMessage('Signed out. Showing this browser’s saved subscriptions.');
-}
-async function cloudSave(s){
- await ensureSession();
- const existing=await api('/rest/v1/subscriptions?id=eq.'+encodeURIComponent(s.id)+'&select=id');
- if(existing.length){await api('/rest/v1/subscriptions?id=eq.'+encodeURIComponent(s.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(cloudRow(s))});}
- else{await api('/rest/v1/subscriptions',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(cloudRow(s))});}
-}
-async function cloudDelete(id){await ensureSession();await api('/rest/v1/subscriptions?id=eq.'+encodeURIComponent(id),{method:'DELETE'});}
-function readLocal(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch{return [];}}
 
-const icons = {Music:'♫',Gaming:'⌘',Software:'☁',Fitness:'✚',Shopping:'◇',Entertainment:'▶'};
-const colors = {Entertainment:'#e54b55',Music:'#2acb86',Gaming:'#8d83ff',Software:'#49bde8',Fitness:'#e6a04a',Shopping:'#ed79c6',Other:'#45d7e8'};
-let subscriptions = [];
-let editingId = null;
-let storageAvailable = true;
-try { const raw=localStorage.getItem(KEY); if(raw){const data=JSON.parse(raw);if(Array.isArray(data))subscriptions=data.filter(s=>s && typeof s.name==='string' && Number.isFinite(s.price) && s.price>0 && /^\d{4}-\d{2}-\d{2}$/.test(s.date) && ['weekly','monthly','yearly'].includes(s.frequency));} } catch(e) { storageAvailable=false; }
-function persist(){if(cloudMode)return;try{localStorage.setItem(KEY,JSON.stringify(subscriptions));storageAvailable=true;}catch(e){storageAvailable=false;showToast('Could not save in this browser. Export a backup.');}}
-function futureDate(days){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+days);return formatDate(d);}
-function formatDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-function money(n){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n)}
-function monthly(s){return s.price*(s.frequency==='yearly'?1/12:s.frequency==='weekly'?52/12:1)}
-function dateObj(s){return new Date(s+'T12:00:00')}
-function nextDate(s){let d=dateObj(s.date);const today=dateObj(futureDate(0));if(!Number.isFinite(d.getTime()))return today;let i=0;while(d<today && i++<1200){if(s.frequency==='weekly')d.setDate(d.getDate()+7);else{const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+(s.frequency==='yearly'?12:1));const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));}}return d;}
-function dateParts(d){return {day:d.getDate(),month:d.toLocaleDateString('en-US',{month:'short'})}}
-function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showToast(message){const t=$('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
-let reminderWindowDays=7;
-function renderReminders(){
- const today=dateObj(futureDate(0));
- const upcomingReminders=subscriptions.map(sub=>{
-  const renewal=nextDate(sub);
-  const days=Math.round((renewal-today)/86400000);
-  return {sub,renewal,days};
- }).filter(item=>item.days>=0 && item.days<=reminderWindowDays)
- .sort((a,b)=>a.days-b.days || a.sub.name.localeCompare(b.sub.name));
- $('reminderCount').textContent='('+upcomingReminders.length+')';
- document.querySelectorAll('[data-reminder-days]').forEach(button=>{
-  button.setAttribute('aria-pressed',String(Number(button.dataset.reminderDays)===reminderWindowDays));
- });
- $('reminderList').innerHTML=upcomingReminders.length?upcomingReminders.map(({sub,renewal,days})=>{
-  const due=days===0?'Due today':days===1?'Due tomorrow':'Due in '+days+' days';
-  return `<div class="reminder-item ${days<=1?'urgent':''}"><span class="reminder-dot" aria-hidden="true"></span><div class="reminder-copy"><b>${escapeHTML(sub.name)}</b><p>${due} · ${renewal.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</p></div><strong>${money(sub.price)}</strong></div>`;
- }).join(''):'<p class="reminder-empty">No renewals in this time window.</p>';
-}
-document.querySelectorAll('[data-reminder-days]').forEach(button=>button.addEventListener('click',()=>{
- reminderWindowDays=Number(button.dataset.reminderDays);
- renderReminders();
-}));
-function render(){
- renderReminders();
- const m=subscriptions.reduce((a,s)=>a+monthly(s),0);
- $('monthlyTotal').textContent=money(m);$('yearlyTotal').textContent=money(m*12).replace(/\.00$/,'');$('activeCount').textContent=subscriptions.length;
- const upcoming=[...subscriptions].sort((a,b)=>nextDate(a)-nextDate(b));
- $('upcomingNote').textContent=upcoming.length?`${upcoming.length} renewal${upcoming.length===1?'':'s'} tracked`:'Add your first subscription to begin';
- const q=$('searchSubs').value.trim().toLowerCase();
- const category=$('categoryFilter').value;
- const visible=subscriptions.filter(s=>(category==='all'||s.category===category)&&(!q||s.name.toLowerCase().includes(q)||s.category.toLowerCase().includes(q)));
- const sort=$('sortSubs').value;
- visible.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='cost'?monthly(b)-monthly(a):nextDate(a)-nextDate(b));
- $('subList').innerHTML=visible.length?visible.map(s=>`<div class="sub-row"><div class="app-icon" style="color:${colors[s.category]||'var(--accent)'}">${icons[s.category]||'◈'}</div><div class="sub-info"><div class="sub-name">${escapeHTML(s.name)}</div><div class="sub-meta">${escapeHTML(s.category)} · Next: ${nextDate(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div></div><div class="sub-cost">${money(s.price)}<span>/${s.frequency==='yearly'?'year':s.frequency==='weekly'?'week':'month'}</span></div><button class="more" title="Edit ${escapeHTML(s.name)}" aria-label="Edit ${escapeHTML(s.name)}" data-edit="${escapeHTML(s.id)}">✎</button><button class="more" title="Remove ${escapeHTML(s.name)}" aria-label="Remove ${escapeHTML(s.name)}" data-remove="${escapeHTML(s.id)}">×</button></div>`).join(''):`<div class="empty"><b>${subscriptions.length?'No matching subscriptions':'No subscriptions yet'}</b>${subscriptions.length?'Try another search or category.':'Add your first recurring payment to see your monthly total here.'}<br><br>${subscriptions.length?'':'<button class="btn" id="emptyAdd">＋ Add subscription</button>'}</div>`;
- $('renewalList').innerHTML=upcoming.length?upcoming.slice(0,3).map(s=>{const p=dateParts(nextDate(s));return `<div class="renewal"><div class="datebox"><b>${p.day}</b><span>${p.month}</span></div><div class="renewal-info"><b>${escapeHTML(s.name)}</b><span>${escapeHTML(s.category)}</span></div><strong>${money(s.price)}</strong></div>`}).join(''):`<div class="renewal"><p style="color:#a9bfd4;font-size:12px">Your upcoming payments will appear here.</p></div>`;
- function expectedPayments(days){
-  const today=dateObj(futureDate(0)),end=dateObj(futureDate(days-1));
-  let total=0,count=0;
-  for(const sub of subscriptions){
-   let d=nextDate(sub),i=0;
-   while(d<=end && i++<150){
-    if(d>=today){total+=sub.price;count++;}
-    if(sub.frequency==='weekly')d.setDate(d.getDate()+7);
-    else {const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+(sub.frequency==='yearly'?12:1));d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));}
-   }
-  }
-  return {total,count};
- }
- const seven=expectedPayments(7),thirty=expectedPayments(30);
- $('next7Total').textContent=money(seven.total);
- $('next7Detail').textContent=seven.count+' expected payment'+(seven.count===1?'':'s');
- $('next30Total').textContent=money(thirty.total);
- $('next30Detail').textContent=thirty.count+' expected payment'+(thirty.count===1?'':'s');
- const largest=[...subscriptions].sort((a,b)=>monthly(b)-monthly(a))[0];
- $('largestCost').textContent=largest?money(monthly(largest)):money(0);
- $('largestDetail').textContent=largest?largest.name+' · monthly equivalent':'No subscriptions yet';
- const byCategory={};
- for(const sub of subscriptions)byCategory[sub.category]=(byCategory[sub.category]||0)+monthly(sub);
- const ranked=Object.entries(byCategory).sort((a,b)=>b[1]-a[1]);
- const max=ranked[0]?.[1]||1;
- $('categoryBreakdown').innerHTML=ranked.length?ranked.map(([name,value])=>`<div class="category-line"><span class="category-name">${escapeHTML(name)}</span><div class="category-track"><div class="category-fill" style="width:${Math.max(2,100*value/max)}%;background:${colors[name]||'var(--accent)'}"></div></div><span class="category-amount">${money(value)}</span></div>`).join(''):'<p class="auth-message">Add subscriptions to see your spending breakdown.</p>';
- if($('emptyAdd'))$('emptyAdd').addEventListener('click',()=>openModal());
- document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.edit)));
- document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',async()=>{const s=subscriptions.find(x=>String(x.id)===b.dataset.remove);if(!s||!confirm(`Remove ${s.name}?`))return;try{if(cloudMode)await cloudDelete(s.id);subscriptions=subscriptions.filter(x=>x.id!==s.id);persist();render();showToast('Subscription removed.');}catch(e){showToast('Delete failed: '+e.message);}}));
-}
-function openModal(id=null){editingId=id;$('subscriptionForm').reset();const s=subscriptions.find(x=>String(x.id)===String(id));$('modalTitle').textContent=s?'Edit subscription':'Add a subscription';$('serviceName').value=s?.name||'';$('price').value=s?.price||'';$('frequency').value=s?.frequency||'monthly';$('nextDate').value=s?.date||futureDate(7);$('category').value=s?.category||'Entertainment';$('modalBackdrop').classList.add('open');$('serviceName').focus();}
-function closeModal(){$('modalBackdrop').classList.remove('open');editingId=null;}
-['searchSubs','categoryFilter','sortSubs'].forEach(id=>$(id).addEventListener(id==='searchSubs'?'input':'change',render));
-$('addTop').addEventListener('click',()=>openModal());$('addInline').addEventListener('click',()=>openModal());$('cancelModal').addEventListener('click',closeModal);
-$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-$('subscriptionForm').addEventListener('submit',async e=>{
- e.preventDefault();const name=$('serviceName').value.trim(),price=Number($('price').value),frequency=$('frequency').value,date=$('nextDate').value,category=$('category').value;
- if(!name||!Number.isFinite(price)||price<=0||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)){showToast('Please check the details and try again.');return;}
- if(cloudMode&&frequency==='weekly'){showToast('Cloud database supports monthly/yearly only. Choose one of those.');return;}
- const existing=subscriptions.find(s=>String(s.id)===String(editingId));
- const item={id:existing?.id||(cloudMode?crypto.randomUUID():String(Date.now())+Math.floor(Math.random()*1000)),name,price,frequency,date,category};
- try{if(cloudMode)await cloudSave(item);if(existing)subscriptions=subscriptions.map(s=>s.id===existing.id?item:s);else subscriptions.push(item);persist();render();closeModal();showToast(existing?'Subscription updated.':'Subscription saved.');}
- catch(err){showToast('Could not save: '+err.message);}
-});
-// Cloudflare Turnstile uses a public site key; the secret stays in Supabase.
-const TURNSTILE_SITE_KEY = '0x4AAAAAAFegmnCaLbU3MXZX';
-let captchaWidgetId = null;
-function renderCaptcha(){
- if($('captchaPanel').hidden || captchaWidgetId !== null || !window.turnstile)return;
- try {
-  captchaWidgetId=window.turnstile.render('#turnstileWidget',{
-   sitekey:TURNSTILE_SITE_KEY,theme:'dark',
-   'error-callback':()=>authMessage('CAPTCHA could not load. Refresh the page and try again.'),
-   'expired-callback':()=>authMessage('CAPTCHA expired. Please complete the security check again.')
-  });
- }catch(err){authMessage('CAPTCHA could not load. Please refresh and try again.');}
-}
-window.subzeroTurnstileLoaded=renderCaptcha;
-function captchaToken(){return captchaWidgetId===null?'':(window.turnstile?.getResponse?.(captchaWidgetId)||'');}
-function resetCaptcha(){if(captchaWidgetId!==null && window.turnstile)window.turnstile.reset(captchaWidgetId);}
-function requireCaptcha(){
- const token=captchaToken();
- if(!token){authMessage('Please complete the CAPTCHA security check first.');return null;}
- return token;
-}
-$('authToggle').addEventListener('click',()=>{
- if(!keySetup())return;
- $('authForm').hidden=!$('authForm').hidden;
- $('captchaPanel').hidden=$('authForm').hidden;
- renderCaptcha();
-});
-async function authenticate(kind){
- if(!keySetup())return;
- const email=$('authEmail').value.trim(),password=$('authPassword').value;
- if(!email||password.length<6){authMessage('Enter an email and password of at least 6 characters.');return;}
- const captcha_token=requireCaptcha();if(!captcha_token)return;
- try{
-  if(kind==='signup'){
-   const data=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,gotrue_meta_security:{captcha_token}})});
-   if(!data.access_token){authMessage('Account requested. Check your email for a confirmation link, then return and sign in.');return;}
-   session=data;
-  }else{
-   session=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password,gotrue_meta_security:{captcha_token}})});
-  }
-  localStorage.setItem(SESSION_KEY,JSON.stringify(session));localBackup=readLocal();await cloudLoad();
- }catch(err){authMessage('Authentication failed: '+err.message);}
- finally{resetCaptcha();}
-}
-$('authForm').addEventListener('submit',e=>{e.preventDefault();authenticate('signin');});
-$('signupBtn').addEventListener('click',()=>authenticate('signup'));
-$('forgotBtn').addEventListener('click',async()=>{
- if(!keySetup())return;
- const email=$('authEmail').value.trim();
- if(!email){authMessage('Enter your email address first, then click Forgot password?');return;}
- const captcha_token=requireCaptcha();if(!captcha_token)return;
- try{
-  await api('/auth/v1/recover',{method:'POST',body:JSON.stringify({email,gotrue_meta_security:{captcha_token}})});
-  authMessage('If that email has an account, a recovery email will arrive. Open its link on this website.');
- }catch(err){authMessage('Could not request recovery: '+err.message);}
- finally{resetCaptcha();}
-});
-$('resetForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const pass=$('newPassword').value;
- if(pass.length<12 || pass!==$('confirmPassword').value){authMessage('Passwords must match and be at least 12 characters.');return;}
- try{
-  const res=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':publishableKey,'Authorization':'Bearer '+recoveryAccessToken,'Content-Type':'application/json'},body:JSON.stringify({password:pass})});
-  const body=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(body.msg||body.message||body.error_description||'Password update failed');
-  $('newPassword').value='';$('confirmPassword').value='';
-  recoveryMode=false;recoveryAccessToken=null;$('resetForm').hidden=true;
-  session=null;cloudMode=false;localStorage.removeItem(SESSION_KEY);updateAuthUI();
-  $('authForm').hidden=false;$('captchaPanel').hidden=false;renderCaptcha();authMessage('Password changed successfully. Sign in with your new password.');
- }catch(err){authMessage('Password reset failed: '+err.message);}
-  });
-$('changePasswordBtn').addEventListener('click', async () => {
-  if (!session || !await ensureSession()) {
-    authMessage('Please sign in again.');
-    return;
-  }
 
-  const password = prompt('Enter your new password (at least 12 characters):');
-  if (password === null) return;
-  if (password.length < 12) {
-    authMessage('Password must be at least 12 characters.');
-    return;
-  }
-
-  try {
-    await api('/auth/v1/user', {
-      method: 'PUT',
-      body: JSON.stringify({ password })
-    });
-    authMessage('Password changed successfully!');
-  } catch (err) {
-    authMessage('Password change failed: ' + err.message);
-  }
-});
-
-  
-function checkRecoveryLink(){
- const hash=new URLSearchParams(location.hash.slice(1));
- if(hash.get('type')!=='recovery'||!hash.get('access_token'))return false;
- recoveryAccessToken=hash.get('access_token');recoveryMode=true;
- if(!keySetup()){authMessage('To reset your password, reload and enter your Supabase publishable key (not your password).');return true;}
- history.replaceState(null,'',location.pathname+location.search);
- $('resetForm').hidden=false;$('authForm').hidden=true;
- authMessage('Recovery link verified. Enter a new password below.');
- return true;
-}
-
-$('signOutBtn').addEventListener('click',signOut);
-$('importBtn').addEventListener('click',async()=>{
- if(!cloudMode||!localBackup.length)return;
- const eligible=localBackup.filter(s=>['monthly','yearly'].includes(s.frequency)&&s.name&&s.price>0);
- if(!eligible.length){authMessage('No monthly/yearly browser subscriptions to import. Weekly plans need a database upgrade.');return;}
- if(!confirm('Import '+eligible.length+' subscriptions from this browser into your cloud account? Existing cloud subscriptions will be kept.'))return;
- try{await ensureSession();const payload=eligible.map(s=>cloudRow({...s,id:crypto.randomUUID()}));await api('/rest/v1/subscriptions',{method:'POST',body:JSON.stringify(payload)});localBackup=[];await cloudLoad();showToast('Browser subscriptions imported.');}
- catch(err){authMessage('Import failed: '+err.message);}
-});
-try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch{session=null;}
-if(!checkRecoveryLink() && session&&publishableKey){localBackup=readLocal();cloudLoad().catch(e=>{authMessage('Could not load cloud data: '+e.message);signOut();});}
-$('exportBtn').addEventListener('click',()=>{const csv=['Name,Price,Frequency,Next payment,Category',...subscriptions.map(s=>[s.name,s.price,s.frequency,s.date,s.category].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='subzero-subscriptions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Backup CSV downloaded.');});
-render();
-</script>
-<script>
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SubZero offline setup unavailable:", err)));
-}
-</script>
 </body>
 </html>
